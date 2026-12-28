@@ -199,8 +199,12 @@ export function createDOMNodePrototype(o) {
       return text.replace(/&(#(x([0-9A-Fa-f]+)|(\d+))|[^;]*);/g, function(match, entity, num, hexit, decit){
         if (num) {
           var n = parseInt(hexit || decit, hexit ? 16 : 10);
-          if (!isNaN(n)){
-            return String.fromCharCode(n);
+          // XML 1.0 Char production: https://www.w3.org/TR/xml/#charsets
+          if (n === 0x9 || n === 0xA || n === 0xD ||
+              (n >= 0x20 && n <= 0xD7FF) ||
+              (n >= 0xE000 && n <= 0xFFFD) ||
+              (n >= 0x10000 && n <= 0x10FFFF)) {
+            return String.fromCodePoint(n);
           }
         }
         else {
